@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doxera - Rentabilité chantier</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f8;color:#172338;font:15px Arial,sans-serif}
+header{background:#101b2d;color:white;padding:22px max(20px,calc((100% - 900px)/2));font-size:25px;font-weight:bold}
+header span{color:#55d5a5}
+main{max-width:900px;margin:35px auto;padding:0 16px}
+h1{font-size:32px;letter-spacing:-1px}
+.intro{color:#758198;line-height:1.6}
+.layout{display:grid;grid-template-columns:1.3fr .8fr;gap:18px;align-items:start}
+.card{background:white;border:1px solid #e3e8ef;border-radius:15px;padding:22px;margin-bottom:16px}
+h2{font-size:18px;margin:0 0 18px}
+label{display:block;font-size:13px;font-weight:bold;color:#647188;margin:13px 0 6px}
+input{width:100%;padding:12px;border:1px solid #dce2eb;border-radius:8px;font-size:15px}
+button{border:0;border-radius:9px;padding:12px 15px;font-weight:bold;cursor:pointer}
+.toggle{background:#edf1f6;color:#172338;margin:0 5px 12px 0}
+.active{background:#172338;color:white}
+.result{background:#101b2d;color:white;position:sticky;top:10px}
+.result h2{color:white}
+.big{font-size:36px;font-weight:bold;color:#70e1b5;margin:8px 0}
+.pill{display:inline-block;background:#1c3c3a;color:#83e5bd;padding:7px 10px;border-radius:20px;font-size:12px}
+.line{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #ffffff25;font-size:13px}
+.line span{color:#bbc6d6}
+.green{background:#55d5a5;color:#102b27;width:100%;margin-top:20px}
+.secondary{background:#293950;color:white;width:100%;margin-top:9px}
+.note{font-size:11px;color:#aab8ca;line-height:1.5}
+.promo{background:#eaf6f0;border-radius:13px;padding:22px;margin-top:20px}
+.promo p{color:#647188;font-size:13px}
+footer{text-align:center;color:#8b96a8;font-size:11px;margin:25px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.result{position:static;order:-1}h1{font-size:27px}}
+@media print{body{background:white}.result{background:#f1f3f6;color:#172338}.result h2,.line span,.note{color:#333}.green,.secondary,.promo{display:none}}
+</style>
+</head>
+<body>
+<header>doxera<span>.</span></header>
+<main>
+<div style="color:#15966c;font-size:11px;font-weight:bold;letter-spacing:2px">OUTIL GRATUIT</div>
+<h1>Votre chantier est-il vraiment rentable ?</h1>
+<p class="intro">Calculez votre marge en quelques secondes. Simple, gratuit et sans inscription.</p>
+<div class="layout">
+<section>
+<div class="card">
+<h2>01 · Votre chantier</h2>
+<label>Nom du chantier</label>
+<input id="project" placeholder="Ex. Rénovation Dupont">
+<label>Montant facturé au client (€ TTC)</label>
+<input id="revenue" type="number" min="0" value="12000">
+</div>
+<div class="card">
+<h2>02 · Main-d'œuvre</h2>
+<button class="toggle active" id="hoursMode">Par heures</button>
+<button class="toggle" id="amountMode">Coût total</button>
+<div id="hoursFields">
+<label>Nombre d'heures</label>
+<input id="hours" type="number" min="0" value="60">
+<label>Coût horaire (€ TTC)</label>
+<input id="rate" type="number" min="0" value="35">
+</div>
+<div id="amountFields" hidden>
+<label>Coût total de main-d'œuvre (€ TTC)</label>
+<input id="laborAmount" type="number" min="0" value="2100">
+</div>
+<p style="font-size:11px;color:#8792a3">Utilisez un coût horaire chargé cohérent avec votre activité.</p>
+</div>
+<div class="card">
+<h2>03 · Matériaux</h2>
+<label>Total des achats (€ TTC)</label>
+<input id="materials" type="number" min="0" value="3200">
+</div>
+<div class="card">
+<h2>04 · Sous-traitants</h2>
+<label>Total des factures (€ TTC)</label>
+<input id="sub" type="number" min="0" value="1800">
+</div>
+<div class="card">
+<h2>05 · Autres frais</h2>
+<label>Transport, location, frais divers (€ TTC)</label>
+<input id="other" type="number" min="0" value="400">
+</div>
+</section>
+<aside class="card result">
+<div style="color:#70e1b5;font-size:12px">VOTRE ESTIMATION</div>
+<h2>Résultat du chantier</h2>
+<div style="font-size:12px;color:#bbc6d6">Marge estimée</div>
+<div class="big" id="margin">4 500 €</div>
+<div class="pill" id="marginRate">37,5 % de marge</div>
+<div style="margin-top:20px">
+<div class="line"><span>Chiffre d'affaires</span><b id="rRevenue"></b></div>
+<div class="line"><span>Main-d'œuvre</span><b id="rLabor"></b></div>
+<div class="line"><span>Matériaux</span><b id="rMaterials"></b></div>
+<div class="line"><span>Sous-traitants</span><b id="rSub"></b></div>
+<div class="line"><span>Autres frais</span><b id="rOther"></b></div>
+<div class="line"><span>Total des coûts</span><b id="rCosts"></b></div>
+<div class="line"><strong>Marge estimée</strong><strong id="rMargin"></strong></div>
+</div>
+<button class="green" onclick="window.print()">Exporter en PDF</button>
+<button class="secondary" onclick="resetForm()">Réinitialiser</button>
+<p class="note">Estimation indicative sur les montants TTC saisis. Les charges fixes, impôts, cotisations et effets de TVA ne sont pas automatiquement déduits.</p>
+</aside>
+</div>
+<div class="promo">
+<h3>Et si le suivi de vos dépenses était automatique ?</h3>
+<p>Doxera prépare une solution pour centraliser vos chantiers, vos sous-traitants et vos justificatifs.</p>
+<b>Bientôt disponible · Liste d'attente</b>
+</div>
+<footer>Doxera · Calculateur gratuit de rentabilité chantier</footer>
+</main>
+<script>
+let mode="hours";
+const $=id=>document.getElementById(id);
+const n=id=>Math.max(0,Number($(id).value)||0);
+const money=x=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(x);
+function calculate(){
+let revenue=n("revenue");
+let labor=mode==="hours"?n("hours")*n("rate"):n("laborAmount");
+let materials=n("materials"),sub=n("sub"),other=n("other");
+let costs=labor+materials+sub+other;
+let margin=revenue-costs;
+let rate=revenue?margin/revenue*100:0;
+$("margin").textContent=money(margin);
+$("margin").style.color=margin<0?"#ff9999":"#70e1b5";
+$("marginRate").textContent=revenue?rate.toFixed(1).replace(".",",")+" % de marge":"CA nul";
+$("rRevenue").textContent=money(revenue);
+$("rLabor").textContent=money(labor);
+$("rMaterials").textContent=money(materials);
+$("rSub").textContent=money(sub);
+$("rOther").textContent=money(other);
+$("rCosts").textContent=money(costs);
+$("rMargin").textContent=money(margin);
+}
+function setMode(m){
+mode=m;
+$("hoursFields").hidden=m!=="hours";
+$("amountFields").hidden=m!=="amount";
+$("hoursMode").classList.toggle("active",m==="hours");
+$("amountMode").classList.toggle("active",m==="amount");
+calculate();
+}
+$("hoursMode").onclick=()=>setMode("hours");
+$("amountMode").onclick=()=>setMode("amount");
+document.querySelectorAll("input").forEach(i=>i.addEventListener("input",calculate));
+function resetForm(){
+$("project").value="";
+$("revenue").value=12000;
+$("hours").value=60;
+$("rate").value=35;
+$("laborAmount").value=2100;
+$("materials").value=3200;
+$("sub").value=1800;
+$("other").value=400;
+setMode("hours");
+}
+calculate();
+</script>
+</body>
+</html>
